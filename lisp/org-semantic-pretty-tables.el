@@ -15,11 +15,11 @@
 ;; `org-semantic-results'.  `org-semantic-pretty-tables-mode' draws the
 ;; Org tables of the passages with aligned, wrapped columns, as
 ;; `pretty-tables-for-org-mode' draws them in a note.  The buffer text
-;; is not changed: each row is covered by an overlay whose `display' is
-;; the drawn row.  The results buffer is read-only, so the row point is
-;; on stays drawn, except during an Isearch, where it is shown as its
-;; text.  Setting `pretty-tables-reveal' to `always' shows it as its
-;; text whenever point is on it.
+;; is not changed: each row is covered by an overlay that draws the
+;; row and hides the text under it.  The results buffer is read-only,
+;; so the row point is on stays drawn, except during an Isearch, where
+;; it is shown as its text.  Setting `pretty-tables-reveal' to
+;; `always' shows it as its text whenever point is on it.
 ;;
 ;; The results buffer is not in `org-mode', so the tables are found by
 ;; the text and faces of each passage line after its gutter:
