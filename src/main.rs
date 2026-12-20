@@ -3290,6 +3290,11 @@ mod lexical {
         // Exactly one body field: the chunk's own language.
         let want = primary_subtag(&c.lang);
         if let Some((_, fld)) = f.bodies.iter().find(|(l, _)| *l == want).or(f.bodies.first()) {
+            // Include the heading text in the body so heading words are searchable.
+            // The full heading path (e.g., "Note > Section > Subsection") is indexed
+            // here, while only the first part goes to the title field.
+            let heading_for_search = c.heading.replace(" > ", " ");
+            doc.add_text(*fld, &heading_for_search);
             doc.add_text(*fld, &c.text);
         }
         doc.add_text(f.title, c.heading.split(" > ").next().unwrap_or(&c.heading));
