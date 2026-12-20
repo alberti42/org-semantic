@@ -10632,6 +10632,38 @@ mod tests {
         assert_eq!(lexical::doc_count(&dir, &an2).unwrap(), 1);
     }
 
+    /// The title field holds the note's title only, so a word that is only in
+    /// a section heading must reach the body field.
+    #[test]
+    fn a_word_only_in_a_section_heading_is_found_by_word() {
+        let v = scratch("lexical-heading");
+        let a = note(&v, "garden");
+        let chunk = Chunk {
+            path: a.clone(),
+            id: None,
+            heading: "Garden > Vegetables > Tomatoes".into(),
+            heading_line: 3,
+            start_line: 4,
+            end_line: 4,
+            tags: vec![],
+            todo: None,
+            priority: None,
+            lang: "en-US".into(),
+            hash: 0,
+            text: "Water them daily.".into(),
+            embed_heading: None,
+        };
+        let dir = state_dir(&v);
+        fs::create_dir_all(&dir).unwrap();
+        let chunks = vec![chunk];
+        let an = lexical::Analyzer::widen(None, &chunks, false);
+        lexical::sync(&dir, &chunks, &[], true, &an).unwrap();
+        for q in ["tomatoes", "vegetables", "garden", "water"] {
+            let hits = lexical::search(&dir, &parse_query(q), 10, true, &an).unwrap();
+            assert_eq!(hits.len(), 1, "{q} is in the heading path or the text");
+        }
+    }
+
     // ------------------------------------------------------------- languages
 
     #[test]
