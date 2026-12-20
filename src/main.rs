@@ -2110,9 +2110,6 @@ fn chunk_file(
                  id: &Option<String>,
                  heading_line: usize,
                  lang: &str| {
-        if paras.is_empty() {
-            return;
-        }
         let heading = if stack.is_empty() {
             title.to_string()
         } else {
@@ -2139,6 +2136,28 @@ fn chunk_file(
         let embed_heading = fit_heading(&heading, budget, limit);
         let measured = embed_heading.as_deref().unwrap_or(&heading);
         let room = limit.saturating_sub(measure(&budget.prelude(measured))).max(body_share(limit));
+
+        // If there are no paragraphs, create a chunk with just the heading text
+        // so that headings with no body are still searchable.
+        if paras.is_empty() {
+            chunks.push(Chunk {
+                path: rel.to_string(),
+                id: id.clone(),
+                heading: heading.clone(),
+                heading_line,
+                start_line: heading_line,
+                end_line: heading_line,
+                tags: tags.clone(),
+                todo: todo.clone(),
+                priority,
+                lang: lang.to_string(),
+                hash: chunk_key(measured, ""),
+                text: String::new(),
+                embed_heading: embed_heading.clone(),
+            });
+            return;
+        }
+
         for piece in split_to_fit(paras, measure, room) {
             chunks.push(Chunk {
                 path: rel.to_string(),
