@@ -2826,6 +2826,11 @@ fn model_with(
     if coreml {
         opts = opts.with_execution_providers(vec![ort::ep::CoreML::default().build()]);
     }
+    // Without a policy, ort selects an execution provider by itself, and on
+    // macOS it selects CoreML. That made indexing 3.7 times slower.
+    if !coreml {
+        opts = opts.with_auto_device(fastembed::AutoDevicePolicy::PreferCPU);
+    }
     #[cfg(not(target_os = "macos"))]
     if coreml {
         return Err(anyhow!("CoreML is a macOS execution provider, and this is not macOS"));
