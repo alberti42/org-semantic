@@ -61,6 +61,25 @@ The workflow refuses the tag unless it matches `org-semantic-version`, the
 changelog has a section for it, and the floor is not above the binary being
 built. It then publishes a **draft** release for review.
 
+## [Unreleased]
+
+The binary changes, and the next `index` run rebuilds each word index
+once, in about a second. The semantic index stays valid.
+
+### Changed
+
+- **The dependencies are updated**: fastembed 8, ONNX Runtime through
+  `ort` 2.0.0-rc.15, tokenizers 1.0 and tantivy 0.27. The vectors do not
+  change: 150 notes indexed before and after give byte-identical vectors
+  under `bge-small-en` and `e5-small`, so no semantic index is rebuilt.
+- **The word index is rebuilt once**, because tantivy 0.27 has a new
+  stemmer library. A note that did not change would otherwise keep its
+  old stems.
+- **The binary is larger**: 43.9 MB against 41.2 MB on macOS. About
+  1.6 MB of that comes with the update inside the current versions, where
+  the TLS library for downloads moved from `ring` to `aws-lc-rs`, and
+  about 1.3 MB with tantivy 0.27.
+
 ## [0.8.6] — 2026-12-21
 
 Binary version **0.6.4**. The version floor rises to 0.6.4, so Emacs asks
