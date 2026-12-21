@@ -61,6 +61,34 @@ The workflow refuses the tag unless it matches `org-semantic-version`, the
 changelog has a section for it, and the floor is not above the binary being
 built. It then publishes a **draft** release for review.
 
+## [Unreleased]
+
+The binary changes, and the next `index` run rebuilds both indexes once.
+
+### Fixed
+
+- **A word search finds a word that is only in a section heading.** The
+  word index held the text of each passage and the title of the note, but
+  no heading between them. So a search for `tomatoes` did not find a
+  section `* Tomatoes` whose text did not contain the word. The word index
+  now holds the whole heading path with each passage. Reported and fixed
+  by Doug Johnson in
+  [#3](https://github.com/alberti42/org-semantic/pull/3).
+- **A heading with no text under it is found by both searches.** Such a
+  heading made no passage, so a task written as one line, for example
+  `** TODO Call Bob`, was in neither index, and `todo:TODO` did not find
+  it. It is now a passage of its own, if it has no subheading. A heading
+  with subheadings needs no passage, because each subheading carries it in
+  its heading path. From the same pull request.
+
+### Changed
+
+- **Every index is rebuilt once.** The semantic layout version goes from
+  10 to 11, and the word index key from v6 to v7. Until the rebuild, a
+  semantic search refuses the old index and offers to rebuild it. The next
+  `index` run rebuilds both: about a second for the word index, and
+  minutes for the semantic index, because it embeds every passage again.
+
 ## [0.8.4] — 2026-10-22
 
 Binary version **0.6.2**. The version floor rises to 0.6.2, so Emacs asks
