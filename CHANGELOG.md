@@ -61,6 +61,22 @@ The workflow refuses the tag unless it matches `org-semantic-version`, the
 changelog has a section for it, and the floor is not above the binary being
 built. It then publishes a **draft** release for review.
 
+## [Unreleased]
+
+The binary changes, and the next `index` run rebuilds both indexes once.
+
+### Fixed
+
+- **A note with only a title is found by both searches.** A note with no
+  heading and no text made no passage, so no search found it. It is now
+  a passage of its title.
+
+### Changed
+
+- **Every index is rebuilt once more.** The semantic layout version goes
+  from 11 to 12, and the word index key from v7 to v8. Coming from 0.8.4,
+  this is the only rebuild: 0.8.5 can be skipped.
+
 ## [0.8.5] — 2026-12-21
 
 Binary version **0.6.3**. The version floor rises to 0.6.3, so Emacs asks
