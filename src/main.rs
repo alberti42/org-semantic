@@ -3137,16 +3137,18 @@ mod lexical {
         /// Identifies both the analyzer and the schema it was built for, and is
         /// stored beside the index.  `v2` is where the index became
         /// self-contained; bump it whenever the schema changes, so a stale index
-        /// is discarded rather than opened against the wrong schema.
+        /// is discarded rather than opened against the wrong schema.  Bump it
+        /// also when the indexed text changes: `v7` adds the heading path to
+        /// the body.
         pub fn key(&self) -> String {
-            format!("v6 langs={} fold={}", self.langs.join("+"), self.fold)
+            format!("v7 langs={} fold={}", self.langs.join("+"), self.fold)
         }
 
         /// Rebuild the analyzer from a stored key.  This is what lets the
         /// lexical index be searched without `chunks.json`: the languages come
         /// back from the index's own metadata rather than from the corpus.
         pub fn from_key(key: &str) -> Option<Self> {
-            let rest = key.strip_prefix("v6 ")?;
+            let rest = key.strip_prefix("v7 ")?;
             let (langs, fold) = rest.split_once(" fold=")?;
             Some(Analyzer {
                 langs: langs.strip_prefix("langs=")?.split('+').map(String::from).collect(),
