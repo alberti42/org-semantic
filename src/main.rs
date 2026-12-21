@@ -19,7 +19,7 @@ mod doctor;
 mod serve;
 
 use anyhow::{anyhow, Context, Result};
-use fastembed::{EmbeddingModel, InitOptions, TextEmbedding};
+use fastembed::{EmbeddingModel, TextEmbedding, TextInitOptions};
 use fasttext::FastText;
 use serde::{Deserialize, Serialize};
 use std::fs;
@@ -2675,7 +2675,13 @@ fn body_share(limit: usize) -> usize {
 }
 
 fn n_tokens(tok: &tokenizers::Tokenizer, s: &str) -> usize {
-    tok.encode(s, true).map(|e| e.len()).unwrap_or(usize::MAX)
+    encoded_len(tok, s).unwrap_or(usize::MAX)
+}
+
+/// The number of tokens in `s`, special tokens included.
+fn encoded_len(tok: &tokenizers::Tokenizer, s: &str) -> tokenizers::Result<usize> {
+    let encodings = tok.encode(s, &tokenizers::EncodeOptions::default()).wait()?;
+    Ok(encodings.first().map_or(0, |e| e.len()))
 }
 
 /// The lexical index's unit.  Characters, because it loads no tokenizer — that
@@ -2805,7 +2811,7 @@ fn model_with(
     // fastembed's download bar is indicatif's, and indicatif draws on stderr.
     // Unconditionally on, that put a progress bar in the middle of a JSON-RPC
     // session; the flag is all fastembed exposes, so the choice is made here.
-    let mut opts = InitOptions::new(which)
+    let mut opts = TextInitOptions::new(which)
         .with_cache_dir(cache_dir())
         .with_show_download_progress(stderr_is_tty());
     if let Some(n) = max_length {
@@ -5943,8 +5949,8 @@ fn cmd_tokens(vault: &Path, limit: usize, m: &Model) -> Result<()> {
 
     let mut lens: Vec<(usize, usize)> = Vec::with_capacity(texts.len());
     for (i, t) in texts.iter().enumerate() {
-        let enc = tok.encode(t.as_str(), true).map_err(|e| anyhow!("tokenizing: {e}"))?;
-        lens.push((enc.len(), i));
+        let len = encoded_len(&tok, t).map_err(|e| anyhow!("tokenizing: {e}"))?;
+        lens.push((len, i));
     }
     let mut sorted: Vec<usize> = lens.iter().map(|(n, _)| *n).collect();
     sorted.sort_unstable();
@@ -6139,8 +6145,7 @@ fn tokenizer_for(m: &Model) -> Result<tokenizers::Tokenizer> {
             find_tokenizer(m)?
         }
     };
-    tokenizers::Tokenizer::from_file(&path)
-        .map_err(|e| anyhow!("loading tokenizer {}: {e}", path.display()))
+    tokenizers::from_file(&path).map_err(|e| anyhow!("loading tokenizer {}: {e}", path.display()))
 }
 
 /// The vault argument, rejecting a flag standing in its place.

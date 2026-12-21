@@ -13,7 +13,7 @@ readme = "README.md"
 [dependencies]
 # `default-features = false` drops `image-models`, which pulls the whole image
 # stack (image, ravif, av-scenechange) for CLIP support this does not use.
-fastembed = { version = "5.17.4", default-features = false, features = [
+fastembed = { version = "8.0.0", default-features = false, features = [
     "ort-download-binaries-native-tls",
     "hf-hub-native-tls",
 ] }
@@ -29,8 +29,10 @@ fastembed = { version = "5.17.4", default-features = false, features = [
 # printed `ORT_FEATURE_SET=coreml` beside
 # `ORT_AVAILABLE_DISTS='(no features)' (*); 'webgpu'; 'nvrtx'; …`, none of which
 # it would accept.
-ort = { version = "=2.0.0-rc.13", default-features = false }
-tokenizers = { version = "0.22.2", default-features = false, features = ["onig"] }
+ort = { version = "=2.0.0-rc.15", default-features = false }
+# The default features, as fastembed takes them, and `regex`, which replaced
+# 0.22's `onig` as the engine for a regex in a `tokenizer.json`.
+tokenizers = { version = "1.0.0", features = ["regex"] }
 # Lexical search.  Its analyzer pipeline (tokenizing, stemming, stopwords) and
 # query parser are the parts worth not reimplementing; BM25 scoring alone would
 # have been fifteen lines.
@@ -67,7 +69,7 @@ libc = "0.2.189"
 # See the note on `ort` above: this is the only target whose prebuilt runtime
 # carries CoreML, and asking for it anywhere else breaks the link.
 [target."cfg(target_os = \"macos\")".dependencies]
-ort = { version = "=2.0.0-rc.13", default-features = false, features = ["coreml"] }
+ort = { version = "=2.0.0-rc.15", default-features = false, features = ["coreml"] }
 
 [profile.release]
 opt-level = 3
