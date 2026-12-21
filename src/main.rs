@@ -2109,7 +2109,15 @@ fn chunk_file(
                  file_tags: &[String],
                  id: &Option<String>,
                  heading_line: usize,
-                 lang: &str| {
+                 lang: &str,
+                 leaf: bool| {
+        // A heading with no text is a passage of its own only if no
+        // subheading carries its words in the heading path.  The text above
+        // the first heading has no heading, and a `# ltex:` line ends no
+        // section.
+        if paras.is_empty() && (!leaf || stack.is_empty()) {
+            return;
+        }
         let heading = if stack.is_empty() {
             title.to_string()
         } else {
@@ -2137,8 +2145,7 @@ fn chunk_file(
         let measured = embed_heading.as_deref().unwrap_or(&heading);
         let room = limit.saturating_sub(measure(&budget.prelude(measured))).max(body_share(limit));
 
-        // If there are no paragraphs, create a chunk with just the heading text
-        // so that headings with no body are still searchable.
+        // The heading line is the whole passage.
         if paras.is_empty() {
             chunks.push(Chunk {
                 path: rel.to_string(),
@@ -2228,6 +2235,7 @@ fn chunk_file(
                 &cur_id,
                 cur_line,
                 &cur_lang,
+                h.level <= stack.len(),
             );
             paras.clear();
             open = false;
@@ -2282,6 +2290,7 @@ fn chunk_file(
                 &cur_id,
                 cur_line,
                 &cur_lang,
+                false,
             );
             paras.clear();
             open = false;
@@ -2431,6 +2440,7 @@ fn chunk_file(
         &cur_id,
         cur_line,
         &cur_lang,
+        true,
     );
 
     // Classification is deferred to here so it sees the note's prose rather than
