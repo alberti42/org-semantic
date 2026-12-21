@@ -61,9 +61,12 @@ The workflow refuses the tag unless it matches `org-semantic-version`, the
 changelog has a section for it, and the floor is not above the binary being
 built. It then publishes a **draft** release for review.
 
-## [Unreleased]
+## [0.8.5] — 2026-12-21
 
-The binary changes, and the next `index` run rebuilds both indexes once.
+Binary version **0.6.3**. The version floor rises to 0.6.3, so Emacs asks
+every user to update the binary: a 0.6.2 binary does not find the words of
+a section heading, and says nothing. The next `index` run rebuilds both
+indexes once.
 
 ### Fixed
 
@@ -1026,7 +1029,8 @@ is read-only by design for now.
 - The Emacs package does not install or update the binary yet. It checks the
   version in both directions and warns; there is nothing to fetch with.
 
-[Unreleased]: https://github.com/alberti42/org-semantic/compare/v0.8.4...HEAD
+[Unreleased]: https://github.com/alberti42/org-semantic/compare/v0.8.5...HEAD
+[0.8.5]: https://github.com/alberti42/org-semantic/releases/tag/v0.8.5
 [0.8.4]: https://github.com/alberti42/org-semantic/releases/tag/v0.8.4
 [0.8.3]: https://github.com/alberti42/org-semantic/releases/tag/v0.8.3
 [0.8.2]: https://github.com/alberti42/org-semantic/releases/tag/v0.8.2
