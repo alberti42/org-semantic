@@ -3168,16 +3168,16 @@ mod lexical {
         /// self-contained; bump it whenever the schema changes, so a stale index
         /// is discarded rather than opened against the wrong schema.  Bump it
         /// also when the indexed text changes: `v7` adds the heading path to
-        /// the body.
+        /// the body, and `v8` gives a note with only a title a passage.
         pub fn key(&self) -> String {
-            format!("v7 langs={} fold={}", self.langs.join("+"), self.fold)
+            format!("v8 langs={} fold={}", self.langs.join("+"), self.fold)
         }
 
         /// Rebuild the analyzer from a stored key.  This is what lets the
         /// lexical index be searched without `chunks.json`: the languages come
         /// back from the index's own metadata rather than from the corpus.
         pub fn from_key(key: &str) -> Option<Self> {
-            let rest = key.strip_prefix("v7 ")?;
+            let rest = key.strip_prefix("v8 ")?;
             let (langs, fold) = rest.split_once(" fold=")?;
             Some(Analyzer {
                 langs: langs.strip_prefix("langs=")?.split('+').map(String::from).collect(),
@@ -3534,7 +3534,7 @@ fn ancestor_dirs(path: &str) -> Vec<String> {
 /// the semantic index wrote it empty, so a v8 index parses perfectly and answers
 /// every `lang:` query with nothing. A rebuild is the only thing that fills it,
 /// and this is what asks for one.
-const INDEX_VERSION: u32 = 11;
+const INDEX_VERSION: u32 = 12;
 
 /// Modification time and size, as a cheap pre-filter.  Deliberately not the
 /// authority on whether a note changed: `git checkout`, a sync or `touch` all
