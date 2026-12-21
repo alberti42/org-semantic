@@ -36,7 +36,7 @@ tokenizers = { version = "1.0.0", features = ["regex"] }
 # Lexical search.  Its analyzer pipeline (tokenizing, stemming, stopwords) and
 # query parser are the parts worth not reimplementing; BM25 scoring alone would
 # have been fifteen lines.
-tantivy = "0.26"
+tantivy = "0.27"
 # Language classification for `--lang auto`: fastText's `lid.176`, 176
 # languages.  Pinned to the 0.7 line, which binds the C++ library.  0.8 is a
 # pure-Rust rewrite that returns nonsense for quantized models like this one —
