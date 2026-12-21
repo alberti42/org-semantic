@@ -2112,10 +2112,10 @@ fn chunk_file(
                  lang: &str,
                  leaf: bool| {
         // A heading with no text is a passage of its own only if no
-        // subheading carries its words in the heading path.  The text above
-        // the first heading has no heading, and a `# ltex:` line ends no
-        // section.
-        if paras.is_empty() && (!leaf || stack.is_empty()) {
+        // subheading carries its words in the heading path.  A note with no
+        // heading and no text is a passage of its title.  A `# ltex:` line
+        // ends no section.
+        if paras.is_empty() && !leaf {
             return;
         }
         let heading = if stack.is_empty() {
@@ -6703,8 +6703,9 @@ mod tests {
         assert_eq!(c[1].heading, "My Note > Section > Sub");
     }
 
-    /// A heading with no text and no subheading is a passage of its own.  A
-    /// parent heading and the text above the first heading are not.
+    /// A heading with no text and no subheading is a passage of its own, and
+    /// so is a note with no heading and no text.  A parent heading and the
+    /// empty text above the first heading are not.
     #[test]
     fn a_heading_with_no_text_and_no_subheading_is_a_passage() {
         let c = chunks_of(
@@ -6727,7 +6728,10 @@ mod tests {
         assert_eq!(c[0].todo.as_deref(), Some("TODO"));
         assert_eq!(c[1].id.as_deref(), Some("renew"), "a drawer is not text");
         assert_eq!(c[3].heading_line, 10, "the last heading of the file counts too");
-        assert!(chunks_of("#+title: Empty\n").is_empty(), "a note with only a title");
+        let only = chunks_of("#+title: Empty\n");
+        assert_eq!(only.len(), 1, "a note with only a title is found by its title");
+        assert_eq!(only[0].heading, "Empty");
+        assert_eq!((only[0].start_line, only[0].end_line), (1, 1));
     }
 
     /// A `# ltex:` line under a heading ends no section, so it makes no second
@@ -7975,7 +7979,8 @@ mod tests {
         lex(true);
         assert_eq!(docs(), 3);
 
-        fs::write(v.join(&b), "#+title: beta\n").unwrap();
+        // Excluded by its tag.  A note with only a title still has a passage.
+        fs::write(v.join(&b), "#+title: beta\n#+filetags: :noexport:\n").unwrap();
         fs::write(v.join(&c), b"* S\n\xff\xfe not UTF-8\n").unwrap();
         lex(false);
         assert_eq!(docs(), 1, "only alpha is left to find");
