@@ -6703,6 +6703,51 @@ mod tests {
         assert_eq!(c[1].heading, "My Note > Section > Sub");
     }
 
+    /// A heading with no text and no subheading is a passage of its own.  A
+    /// parent heading and the text above the first heading are not.
+    #[test]
+    fn a_heading_with_no_text_and_no_subheading_is_a_passage() {
+        let c = chunks_of(
+            "#+title: Tasks\n* Inbox\n** TODO Call Bob\n** TODO Renew passport\n\
+             :PROPERTIES:\n:ID: renew\n:END:\n* Notes\nsome text\n* Last\n",
+        );
+        let headings: Vec<&str> = c.iter().map(|x| x.heading.as_str()).collect();
+        assert_eq!(
+            headings,
+            [
+                "Tasks > Inbox > Call Bob",
+                "Tasks > Inbox > Renew passport",
+                "Tasks > Notes",
+                "Tasks > Last"
+            ],
+            "no passage for the title or for Inbox"
+        );
+        assert_eq!((c[0].heading_line, c[0].start_line, c[0].end_line), (3, 3, 3));
+        assert_eq!(c[0].text, "");
+        assert_eq!(c[0].todo.as_deref(), Some("TODO"));
+        assert_eq!(c[1].id.as_deref(), Some("renew"), "a drawer is not text");
+        assert_eq!(c[3].heading_line, 10, "the last heading of the file counts too");
+        assert!(chunks_of("#+title: Empty\n").is_empty(), "a note with only a title");
+    }
+
+    /// A `# ltex:` line under a heading ends no section, so it makes no second
+    /// passage for that heading.
+    #[test]
+    fn an_ltex_line_under_a_heading_makes_no_second_passage() {
+        let cfg = LangConfig::parse("en-US");
+        let c = chunk_file(
+            Path::new("/v/N.org"),
+            "N.org",
+            "* Eins\n# ltex: language=de-DE\nText\n",
+            speaking!(&cfg),
+            &Config::default(),
+            Target::Lexical,
+            &UNSPLIT,
+        );
+        assert_eq!(c.len(), 1, "{c:?}");
+        assert_eq!(c[0].text, "Text");
+    }
+
     #[test]
     fn heading_inside_a_dropped_block_ends_the_block() {
         // Org reads a column-0 `* ' as a headline even inside a block, which is
