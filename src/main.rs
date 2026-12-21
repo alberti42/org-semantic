@@ -3534,7 +3534,7 @@ fn ancestor_dirs(path: &str) -> Vec<String> {
 /// the semantic index wrote it empty, so a v8 index parses perfectly and answers
 /// every `lang:` query with nothing. A rebuild is the only thing that fills it,
 /// and this is what asks for one.
-const INDEX_VERSION: u32 = 10;
+const INDEX_VERSION: u32 = 11;
 
 /// Modification time and size, as a cheap pre-filter.  Deliberately not the
 /// authority on whether a note changed: `git checkout`, a sync or `touch` all
